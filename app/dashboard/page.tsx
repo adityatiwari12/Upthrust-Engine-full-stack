@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useAuth } from "../contexts/AuthContext"
+import ProtectedRoute from "../components/auth/ProtectedRoute"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -70,7 +72,8 @@ const platformDistribution = [
   { name: "Instagram", value: 20, color: "#E4405F" },
 ]
 
-export default function DashboardPage() {
+function DashboardContent() {
+  const { user } = useAuth()
   const [timeRange, setTimeRange] = useState("30d")
   const [currentTime, setCurrentTime] = useState(new Date())
 
@@ -81,22 +84,13 @@ export default function DashboardPage() {
 
   const totalSaved = 28300
   const efficiencyScore = 87
-  const activeCampaigns = 5
-  const totalSpend = 35000
+  const activeCampaigns = campaignData.length
+  const totalSpend = campaignData.reduce((sum, campaign) => sum + campaign.spend, 0)
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <div className="flex items-center justify-center w-8 h-8 bg-primary rounded-lg">
-                <TrendingUp className="h-5 w-5 text-primary-foreground" />
-              </div>
-              <span className="text-xl font-bold text-foreground">Upthrust Engine</span>
-            </div>
-
+    <div className="flex flex-col min-h-screen">
+      <div className="flex-1 space-y-4 p-8 pt-6">
+          <div className="flex items-center justify-between space-y-2">
             <nav className="hidden md:flex items-center space-x-6">
               <Link href="/dashboard" className="text-foreground font-medium">
                 Dashboard
@@ -128,7 +122,6 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
-      </header>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome Section */}
@@ -473,5 +466,13 @@ export default function DashboardPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function DashboardPage() {
+  return (
+    <ProtectedRoute>
+      <DashboardContent />
+    </ProtectedRoute>
   )
 }

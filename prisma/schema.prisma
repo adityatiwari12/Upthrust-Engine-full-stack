@@ -1,0 +1,64 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./prisma/dev.db"
+}
+
+model User {
+  id        String       @id @default(uuid())
+  email     String       @unique
+  name      String?
+  plan      String       @default("free")
+  campaigns Campaign[]
+  posts     ContentPost[]
+  mentions  Mention[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model Campaign {
+  id          String   @id @default(uuid())
+  name        String
+  platform    String
+  spend       Float
+  clicks      Int
+  conversions Int
+  roi         Float
+  status      String   @default("running")
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ContentPost {
+  id              String   @id @default(uuid())
+  title           String
+  platform        String
+  text            String
+  score           Float
+  recommendedTime String
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Mention {
+  id        String   @id @default(uuid())
+  source    String
+  text      String
+  sentiment String
+  severity  String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
